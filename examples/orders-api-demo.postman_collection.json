@@ -1,0 +1,268 @@
+{
+  "info": {
+    "name": "Orders API demo (WireMock)",
+    "description": "Demo collection for newman-reporter-junitskipped. Every API is simulated by WireMock (examples/wiremock). The run ends with passed, failed, skipped and errored tests on purpose, to show how each one appears in the JUnit XML.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "refundsEnabled", "value": "false" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Smoke",
+      "item": [
+        {
+          "name": "Health check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Service reports UP', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('UP');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Auth",
+      "item": [
+        {
+          "name": "Get access token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/token",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"clientId\": \"demo-client\", \"clientSecret\": \"not-a-real-secret\" }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Token is a Bearer token', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.token_type).to.eql('Bearer');",
+                  "    pm.expect(body.access_token).to.be.a('string').and.not.empty;",
+                  "    pm.collectionVariables.set('token', body.access_token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Orders",
+      "auth": {
+        "type": "bearer",
+        "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+      },
+      "item": [
+        {
+          "name": "List orders",
+          "request": { "method": "GET", "url": "{{baseUrl}}/orders" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('At least one order is returned', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Response time is below 1s', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order 1001",
+          "request": { "method": "GET", "url": "{{baseUrl}}/orders/1001" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Order has the expected SKU', function () {",
+                  "    pm.expect(pm.response.json().sku).to.eql('SKU-42');",
+                  "});",
+                  "// A check that cannot be automated yet: it is reported as SKIPPED, not as PASSED.",
+                  "pm.test.skip('[SKIPPED][MANUAL] Order total matches the finance ledger | checked manually each release', function () {",
+                  "    pm.expect(pm.response.json().total).to.eql(59.8);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/orders",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"sku\": \"SKU-77\", \"quantity\": 3 }" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Order is created for the requested SKU', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('CREATED');",
+                  "    pm.expect(body.sku).to.eql('SKU-77');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Inventory",
+      "item": [
+        {
+          "name": "Get stock for SKU-42",
+          "request": { "method": "GET", "url": "{{baseUrl}}/inventory/SKU-42" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// WireMock returns 500 here to simulate a known bug: this test FAILS on purpose.",
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Shipping",
+      "item": [
+        {
+          "name": "Get shipping quote",
+          "request": { "method": "GET", "url": "{{baseUrl}}/shipping/quote?sku=SKU-42" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// WireMock resets the connection here: Newman reports a request ERROR.",
+                  "pm.test('Quote is returned', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Payments",
+      "item": [
+        {
+          "name": "List refunds",
+          "request": { "method": "GET", "url": "{{baseUrl}}/payments/refunds" },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Feature not delivered yet: record WHY the request is skipped, then skip it.",
+                  "if (pm.collectionVariables.get('refundsEnabled') !== 'true') {",
+                  "    pm.test.skip('[SKIPPED][NOT DELIVERED] List refunds | feature flag refundsEnabled is off', function () {});",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Reports",
+      "item": [
+        {
+          "name": "Daily sales report",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/daily" },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Skipped with no pm.test.skip(): the reporter still lists it as SKIPPED.",
+                  "pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

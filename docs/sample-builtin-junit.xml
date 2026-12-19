@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Orders API demo (WireMock)" tests="7" time="0.311">
+  <testsuite name="01 Smoke / Health check" id="607574fc-1204-448b-a334-f064524d4c4f" timestamp="2026-12-19T11:07:52.836Z" tests="2" failures="0" errors="0" time="0.035">
+    <testcase name="Status code is 200" time="0.035" classname="01SmokeHealthCheck"/>
+    <testcase name="Service reports UP" time="0.035" classname="01SmokeHealthCheck"/>
+  </testsuite>
+  <testsuite name="02 Auth / Get access token" id="e1f90908-ff6f-4e6f-98ca-9343cb77d302" timestamp="2026-12-19T11:07:52.836Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="Status code is 200" time="0.020" classname="02AuthGetAccessToken"/>
+    <testcase name="Token is a Bearer token" time="0.020" classname="02AuthGetAccessToken"/>
+  </testsuite>
+  <testsuite name="03 Orders / List orders" id="e47b883d-9204-49a0-8fd0-8a285d62ead7" timestamp="2026-12-19T11:07:52.836Z" tests="3" failures="0" errors="0" time="0.162">
+    <testcase name="Status code is 200" time="0.162" classname="03OrdersListOrders"/>
+    <testcase name="At least one order is returned" time="0.162" classname="03OrdersListOrders"/>
+    <testcase name="Response time is below 1s" time="0.162" classname="03OrdersListOrders"/>
+  </testsuite>
+  <testsuite name="03 Orders / Get order 1001" id="45829b65-e550-47a1-a6ec-7ea38c750f9c" timestamp="2026-12-19T11:07:52.836Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Status code is 200" time="0.007" classname="03OrdersGetOrder1001"/>
+    <testcase name="Order has the expected SKU" time="0.007" classname="03OrdersGetOrder1001"/>
+    <testcase name="[SKIPPED][MANUAL] Order total matches the finance ledger | checked manually each release" time="0.007" classname="03OrdersGetOrder1001"/>
+  </testsuite>
+  <testsuite name="03 Orders / Create order" id="7e254ece-7700-455d-923f-3a992bf85ee9" timestamp="2026-12-19T11:07:52.836Z" tests="2" failures="0" errors="0" time="0.082">
+    <testcase name="Status code is 201" time="0.082" classname="03OrdersCreateOrder"/>
+    <testcase name="Order is created for the requested SKU" time="0.082" classname="03OrdersCreateOrder"/>
+  </testsuite>
+  <testsuite name="04 Inventory / Get stock for SKU-42" id="c7812448-5ab4-4127-87d2-4e47a1cd4eab" timestamp="2026-12-19T11:07:52.836Z" tests="1" failures="1" errors="0" time="0.005">
+    <testcase name="Status code is 200" time="0.005" classname="04InventoryGetStockForSku42">
+      <failure type="AssertionFailure" message="expected response to have status code 200 but got 500">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 0a968fa0-f122-4e09-93f7-c1d97afbf8b8.]]>
+        <![CDATA[Collection name: Orders API demo (WireMock).]]>
+        <![CDATA[Request name: 04 Inventory / Get stock for SKU-42.]]>
+        <![CDATA[Test description: Status code is 200.]]>
+        <![CDATA[Error message: expected response to have status code 200 but got 500.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 200 but got 500
+   at Object.eval sandbox-script.js:1:6).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="05 Shipping / Get shipping quote" id="d2aa2591-51c9-48f7-97af-f7e25a850edb" timestamp="2026-12-19T11:07:52.836Z" tests="1" failures="1" errors="1" time="0.000">
+    <system-err><![CDATA[Iteration: 0
+RequestError: Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)
+
+---
+]]></system-err>
+    <testcase name="Quote is returned" time="0.000" classname="05ShippingGetShippingQuote">
+      <failure type="AssertionFailure" message="expected PostmanResponse{ …(5) } to have property 'code'">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 0a968fa0-f122-4e09-93f7-c1d97afbf8b8.]]>
+        <![CDATA[Collection name: Orders API demo (WireMock).]]>
+        <![CDATA[Request name: 05 Shipping / Get shipping quote.]]>
+        <![CDATA[Test description: Quote is returned.]]>
+        <![CDATA[Error message: expected PostmanResponse{ …(5) } to have property 'code'.]]>
+        <![CDATA[Stacktrace: AssertionError: expected PostmanResponse{ …(5) } to have property 'code'
+   at Object.eval sandbox-script.js:1:7).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

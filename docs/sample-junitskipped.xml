@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Orders API demo (WireMock)" tests="17" failures="2" errors="1" skipped="3" time="0.628" timestamp="2026-12-19T11:07:52.693Z">
+  <testsuite name="Health check" package="01 Smoke" tests="2" failures="0" errors="0" skipped="0" time="0.035" timestamp="2026-12-19T11:07:52.839Z">
+    <testcase name="Status code is 200" classname="01 Smoke / Health check"/>
+    <testcase name="Service reports UP" classname="01 Smoke / Health check"/>
+  </testsuite>
+  <testsuite name="Get access token" package="02 Auth" tests="2" failures="0" errors="0" skipped="0" time="0.020" timestamp="2026-12-19T11:07:52.902Z">
+    <testcase name="Status code is 200" classname="02 Auth / Get access token"/>
+    <testcase name="Token is a Bearer token" classname="02 Auth / Get access token"/>
+  </testsuite>
+  <testsuite name="List orders" package="03 Orders" tests="3" failures="0" errors="0" skipped="0" time="0.162" timestamp="2026-12-19T11:07:52.940Z">
+    <testcase name="Status code is 200" classname="03 Orders / List orders"/>
+    <testcase name="At least one order is returned" classname="03 Orders / List orders"/>
+    <testcase name="Response time is below 1s" classname="03 Orders / List orders"/>
+  </testsuite>
+  <testsuite name="Get order 1001" package="03 Orders" tests="3" failures="0" errors="0" skipped="1" time="0.007" timestamp="2026-12-19T11:07:53.118Z">
+    <testcase name="Status code is 200" classname="03 Orders / Get order 1001"/>
+    <testcase name="Order has the expected SKU" classname="03 Orders / Get order 1001"/>
+    <testcase name="[SKIPPED][MANUAL] Order total matches the finance ledger | checked manually each release" classname="03 Orders / Get order 1001">
+      <skipped message="[SKIPPED][MANUAL] Order total matches the finance ledger | checked manually each release"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="Create order" package="03 Orders" tests="2" failures="0" errors="0" skipped="0" time="0.082" timestamp="2026-12-19T11:07:53.145Z">
+    <testcase name="Status code is 201" classname="03 Orders / Create order"/>
+    <testcase name="Order is created for the requested SKU" classname="03 Orders / Create order"/>
+  </testsuite>
+  <testsuite name="Get stock for SKU-42" package="04 Inventory" tests="1" failures="1" errors="0" skipped="0" time="0.005" timestamp="2026-12-19T11:07:53.244Z">
+    <testcase name="Status code is 200" classname="04 Inventory / Get stock for SKU-42">
+      <failure type="AssertionError" message="expected response to have status code 200 but got 500">AssertionError: expected response to have status code 200 but got 500
+   at Object.eval sandbox-script.js:1:6)</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="Get shipping quote" package="05 Shipping" tests="2" failures="1" errors="1" skipped="0" time="0.000" timestamp="2026-12-19T11:07:53.267Z">
+    <testcase name="Request error" classname="05 Shipping / Get shipping quote">
+      <error type="ECONNRESET" message="read ECONNRESET">Error: read ECONNRESET
+    at TCP.onStreamRead (node:internal/stream_base_commons:216:20)</error>
+    </testcase>
+    <testcase name="Quote is returned" classname="05 Shipping / Get shipping quote">
+      <failure type="AssertionError" message="expected PostmanResponse{ …(5) } to have property &apos;code&apos;">AssertionError: expected PostmanResponse{ …(5) } to have property &apos;code&apos;
+   at Object.eval sandbox-script.js:1:7)</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="List refunds" package="06 Payments" tests="1" failures="0" errors="0" skipped="1" time="0.000" timestamp="2026-12-19T11:07:53.298Z">
+    <testcase name="[SKIPPED][NOT DELIVERED] List refunds | feature flag refundsEnabled is off" classname="06 Payments / List refunds">
+      <skipped message="[SKIPPED][NOT DELIVERED] List refunds | feature flag refundsEnabled is off"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="Daily sales report" package="07 Reports" tests="1" failures="0" errors="0" skipped="1" time="0.000" timestamp="2026-12-19T11:07:53.307Z">
+    <testcase name="Request skipped by pm.execution.skipRequest()" classname="07 Reports / Daily sales report">
+      <skipped message="Request skipped by pm.execution.skipRequest()"/>
+    </testcase>
+  </testsuite>
+</testsuites>

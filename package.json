@@ -1,0 +1,50 @@
+{
+  "name": "newman-reporter-junitskipped",
+  "version": "1.0.0",
+  "description": "Newman JUnit XML reporter that reports pm.test.skip() and requests skipped with pm.execution.skipRequest() as <skipped/>, instead of passing or missing.",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "lib/"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/demo.js",
+    "demo:check": "node scripts/demo.js --check",
+    "demo:docker": "node scripts/demo.js --docker --check",
+    "mock": "wiremock --port 8080 --root-dir examples/wiremock"
+  },
+  "keywords": [
+    "newman",
+    "newman-reporter",
+    "postman",
+    "junit",
+    "junit-xml",
+    "skipped",
+    "skipRequest",
+    "api-testing",
+    "qa-automation",
+    "test-reporting",
+    "ci"
+  ],
+  "author": "Matheus Carmo (https://github.com/matheuscarmo)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matheuscarmo/newman-reporter-junitskipped.git"
+  },
+  "bugs": {
+    "url": "https://github.com/matheuscarmo/newman-reporter-junitskipped/issues"
+  },
+  "homepage": "https://github.com/matheuscarmo/newman-reporter-junitskipped#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "newman": ">=6.1.0"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "wiremock": "^3.13.3"
+  }
+}

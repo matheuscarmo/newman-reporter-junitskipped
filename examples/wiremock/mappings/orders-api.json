@@ -1,0 +1,95 @@
+{
+  "mappings": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "/health" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "status": "UP" }
+      }
+    },
+    {
+      "name": "Issue an access token",
+      "request": {
+        "method": "POST",
+        "url": "/auth/token",
+        "bodyPatterns": [{ "matchesJsonPath": "$.clientId" }]
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "access_token": "demo-token", "token_type": "Bearer", "expires_in": 3600 }
+      }
+    },
+    {
+      "name": "Any /orders call without a valid token is rejected",
+      "priority": 10,
+      "request": { "urlPathPattern": "/orders.*" },
+      "response": {
+        "status": 401,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": "unauthorized" }
+      }
+    },
+    {
+      "name": "List orders",
+      "request": {
+        "method": "GET",
+        "url": "/orders",
+        "headers": { "Authorization": { "equalTo": "Bearer demo-token" } }
+      },
+      "response": {
+        "status": 200,
+        "fixedDelayMilliseconds": 150,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": [
+          { "id": 1001, "sku": "SKU-42", "quantity": 2, "status": "SHIPPED" },
+          { "id": 1002, "sku": "SKU-77", "quantity": 1, "status": "PENDING" }
+        ]
+      }
+    },
+    {
+      "name": "Get one order",
+      "request": {
+        "method": "GET",
+        "url": "/orders/1001",
+        "headers": { "Authorization": { "equalTo": "Bearer demo-token" } }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "id": 1001, "sku": "SKU-42", "quantity": 2, "status": "SHIPPED", "total": 59.8 }
+      }
+    },
+    {
+      "name": "Create an order (echoes the SKU with response templating)",
+      "request": {
+        "method": "POST",
+        "url": "/orders",
+        "headers": { "Authorization": { "equalTo": "Bearer demo-token" } },
+        "bodyPatterns": [{ "matchesJsonPath": "$.sku" }]
+      },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json" },
+        "body": "{ \"id\": {{randomInt lower=2000 upper=2999}}, \"sku\": \"{{jsonPath request.body '$.sku'}}\", \"status\": \"CREATED\" }",
+        "transformers": ["response-template"]
+      }
+    },
+    {
+      "name": "Inventory service is down (simulated known bug)",
+      "request": { "method": "GET", "url": "/inventory/SKU-42" },
+      "response": {
+        "status": 500,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": { "error": "Inventory service unavailable" }
+      }
+    },
+    {
+      "name": "Shipping provider drops the connection (simulated network fault)",
+      "request": { "method": "GET", "urlPath": "/shipping/quote" },
+      "response": { "fault": "CONNECTION_RESET_BY_PEER" }
+    }
+  ]
+}
